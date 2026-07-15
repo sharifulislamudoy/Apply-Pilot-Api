@@ -31,4 +31,20 @@ export class MailService {
       html,
     });
   }
+
+  async sendFollowUpReminder(to: string, application: any) {
+    const subject = `Follow-up reminder for ${application.company}`;
+    const html = `
+      <h2>Reminder: Follow up on ${application.company}</h2>
+      <p>You applied for ${application.jobTitle?.name || application.customJobTitle || 'a position'} on ${new Date(application.applicationDate).toDateString()}.</p>
+      <p>Scheduled follow-up date: ${new Date(application.nextFollowUpDate).toDateString()}.</p>
+      <p>Please take action.</p>
+    `;
+    await this.transporter.sendMail({
+      from: process.env.SMTP_USER,
+      to,
+      subject,
+      html,
+    });
+  }
 }

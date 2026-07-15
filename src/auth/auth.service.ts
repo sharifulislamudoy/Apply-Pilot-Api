@@ -68,4 +68,9 @@ export class AuthService {
     });
     return { success: true };
   }
+
+  // optional: find user by id
+  async findUserById(id: string) {
+    return this.prisma.user.findUnique({ where: { id } });
+  }
 }

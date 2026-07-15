@@ -8,12 +8,15 @@ datasource db {
 }
 
 model User {
-  id            String    @id @default(cuid())
+  id            String           @id @default(cuid())
   name          String?
-  email         String?   @unique
+  email         String?          @unique
   emailVerified DateTime?
   image         String?
   accounts      Account[]
+  jobTitles     JobTitle[]
+  sources       Source[]
+  applications  JobApplication[]
 }
 
 model Account {
@@ -32,4 +35,94 @@ model Account {
   user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerAccountId])
+}
+
+model JobTitle {
+  id           String           @id @default(cuid())
+  name         String
+  userId       String
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  applications JobApplication[]
+
+  @@unique([userId, name])
+}
+
+model Source {
+  id           String           @id @default(cuid())
+  name         String
+  userId       String
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  applications JobApplication[]
+
+  @@unique([userId, name])
+}
+
+model JobApplication {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  company          String
+  jobTitleId       String?
+  jobTitle         JobTitle? @relation(fields: [jobTitleId], references: [id])
+  customJobTitle   String?
+  applicationDate  DateTime  @default(now())
+  status           Status    @default(WISHLIST)
+  jobLinks         String?   @db.Text
+  sourceId         String?
+  source           Source?   @relation(fields: [sourceId], references: [id])
+  customSource     String?
+  resumeVersion    String?
+  coverLetterUsed  Boolean   @default(false)
+  nextFollowUpDate DateTime?
+  notes            String?   @db.Text
+  companyLocation  String?
+  salaryRange      String?
+  jobType          JobType   @default(FULL_TIME)
+  workMode         WorkMode  @default(ONSITE)
+  recruiterName    String?
+  recruiterEmail   String?
+  expectedSalary   String?
+  followupSent     Boolean   @default(false)
+  priority         Priority  @default(MEDIUM)
+  companyWebsite   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum Status {
+  WISHLIST
+  APPLIED
+  VIEWED
+  SHORTLISTED
+  HR_INTERVIEW
+  TECHNICAL_INTERVIEW
+  FINAL_INTERVIEW
+  OFFER_RECEIVED
+  ACCEPTED
+  REJECTED
+  NO_RESPONSE
+}
+
+enum JobType {
+  FULL_TIME
+  PART_TIME
+  INTERNSHIP
+}
+
+enum WorkMode {
+  REMOTE
+  HYBRID
+  ONSITE
+}
+
+enum Priority {
+  HIGH
+  MEDIUM
+  LOW
 }
